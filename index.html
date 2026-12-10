@@ -1,2170 +1,598 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Populate Snippets - Universal Text Expander for Chrome | Save Hours Every Week</title>
-  <meta name="description" content="Professional text expansion tool for Chrome. Works everywhere - Gmail, Slack, CRMs. Smart variables, organized folders, privacy-first. Free to use.">
-  <link rel="icon" type="image/png" href="https://i.postimg.cc/T17zrDd0/icon128.png">
-  <style>
-    :root {
-      --bg: #F3F4F6;
-      --text: #1F2937;
-      --gray-1: #F3F4F6;
-      --gray-2: #E5E7EB;
-      --gray-3: #6B7280;
-      --accent: #6B46C1;
-      --accent-hover: #5B21B6;
-      --accent-light: #E9D5FF;
-      --border: #D1D5DB;
-      --purple-dark: #5B21B6;
-      --purple-light: #A78BFA;
-      --pink: #EC4899;
-      --white: #FFFFFF;
-      --success: #10B981;
-      --warning: #F59E0B;
-      --danger: #EF4444;
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    /* Navigation */
-    nav {
-      position: fixed;
-      top: 0;
-      width: 100%;
-      background: var(--white);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      z-index: 1000;
-    }
-
-    .nav-container {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 16px 5%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo-section {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .logo-text {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 32px;
-      align-items: center;
-    }
-
-    .nav-links a {
-      color: var(--gray-3);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover {
-      color: var(--accent);
-    }
-
-    .install-btn {
-      background: linear-gradient(135deg, #6B46C1 0%, #5B21B6 100%);
-      color: white;
-      padding: 10px 24px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 14px;
-      box-shadow: var(--shadow-md);
-      transition: all 0.2s;
-    }
-
-    .install-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    /* Hero Section */
-    .hero {
-      padding: 120px 5% 80px;
-      text-align: center;
-      background: linear-gradient(135deg, #6B46C1 0%, #5B21B6 100%);
-      color: white;
-    }
-
-    .hero-container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.15);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-
-    .hero-badge .dot {
-      width: 8px;
-      height: 8px;
-      background: var(--success);
-      border-radius: 50%;
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-
-    h1 {
-      font-size: 56px;
-      font-weight: 800;
-      margin-bottom: 24px;
-      line-height: 1.1;
-      letter-spacing: -1px;
-    }
-
-    .hero-subtitle {
-      font-size: 22px;
-      margin-bottom: 40px;
-      opacity: 0.95;
-      max-width: 800px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .hero-cta {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      margin-bottom: 60px;
-    }
-
-    .btn-primary {
-      background: white;
-      color: var(--accent);
-      padding: 16px 40px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 16px;
-      box-shadow: var(--shadow-lg);
-      transition: all 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-xl);
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: white;
-      padding: 16px 40px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 16px;
-      border: 2px solid rgba(255, 255, 255, 0.5);
-      transition: all 0.2s;
-    }
-
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: white;
-    }
-
-    .hero-stats {
-      display: flex;
-      justify-content: center;
-      gap: 60px;
-      margin-top: 60px;
-    }
-
-    .stat {
-      text-align: center;
-    }
-
-    .stat-number {
-      font-size: 42px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .stat-label {
-      font-size: 14px;
-      opacity: 0.9;
-    }
-
-    /* Common Section Styles */
-    .section {
-      padding: 80px 5%;
-    }
-
-    .section-container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .section-header {
-      text-align: center;
-      margin-bottom: 60px;
-    }
-
-    .section-title {
-      font-size: 42px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 16px;
-      letter-spacing: -1px;
-    }
-
-    .section-subtitle {
-      font-size: 18px;
-      color: var(--gray-3);
-      max-width: 700px;
-      margin: 0 auto;
-    }
-
-    /* Interactive Playground */
-    .playground-section {
-      background: white;
-    }
-
-    .playground {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      margin-top: 40px;
-    }
-
-    .snippets-panel {
-      background: var(--bg);
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      overflow: hidden;
-    }
-
-    .panel-header {
-      background: linear-gradient(135deg, #6B46C1 0%, #5B21B6 100%);
-      padding: 16px 20px;
-      color: white;
-      font-weight: 700;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .snippets-list {
-      padding: 16px;
-      max-height: 500px;
-      overflow-y: auto;
-    }
-
-    .snippet-card {
-      background: white;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .snippet-card:hover {
-      border-color: var(--accent);
-      transform: translateX(4px);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .snippet-card.active {
-      border-color: var(--accent);
-      background: var(--accent-light);
-      box-shadow: var(--shadow-md);
-    }
-
-    .snippet-shortcut {
-      font-weight: 700;
-      color: var(--accent);
-      font-size: 14px;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .snippet-shortcut::before {
-      content: '✏️';
-      font-size: 13px;
-    }
-
-    .snippet-preview {
-      font-size: 12px;
-      color: var(--gray-3);
-      line-height: 1.4;
-    }
-
-    .editor-panel {
-      background: white;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .editor-header {
-      background: var(--gray-1);
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 16px;
-      color: var(--text);
-    }
-
-    .editor-toolbar {
-      background: var(--gray-1);
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      gap: 8px;
-    }
-
-    .toolbar-btn {
-      padding: 6px 12px;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--gray-3);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .toolbar-btn:hover {
-      background: var(--accent-light);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .editor-content {
-      padding: 20px;
-      flex: 1;
-    }
-
-    .demo-input {
-      width: 100%;
-      min-height: 200px;
-      padding: 16px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 15px;
-      font-family: inherit;
-      resize: vertical;
-      transition: all 0.2s;
-      line-height: 1.6;
-    }
-
-    .demo-input:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-light);
-    }
-
-    .expansion-hint {
-      margin-top: 16px;
-      padding: 12px 16px;
-      background: #FEF3C7;
-      border: 1.5px solid var(--warning);
-      border-radius: 8px;
-      font-size: 13px;
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    .expansion-hint strong {
-      color: var(--warning);
-      font-weight: 700;
-    }
-
-    .kbd {
-      background: var(--gray-2);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-family: monospace;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-    }
-
-    /* Features Section */
-    .features-section {
-      background: var(--bg);
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      margin-top: 40px;
-    }
-
-    .feature-card {
-      background: white;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 28px;
-      transition: all 0.2s;
-    }
-
-    .feature-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .feature-icon {
-      font-size: 40px;
-      margin-bottom: 16px;
-      display: block;
-    }
-
-    .feature-card h3 {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 12px;
-    }
-
-    .feature-card p {
-      font-size: 14px;
-      color: var(--gray-3);
-      line-height: 1.6;
-    }
-
-    /* Use Cases Section */
-    .use-cases-section {
-      background: white;
-    }
-
-    .use-cases-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 32px;
-      margin-top: 40px;
-    }
-
-    .use-case {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 32px;
-    }
-
-    .use-case-icon {
-      font-size: 48px;
-      margin-bottom: 20px;
-    }
-
-    .use-case h3 {
-      font-size: 24px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      color: var(--text);
-    }
-
-    .use-case-description {
-      font-size: 15px;
-      color: var(--gray-3);
-      margin-bottom: 20px;
-      line-height: 1.6;
-    }
-
-    .use-case-examples {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-    }
-
-    .use-case-examples h4 {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: var(--accent);
-    }
-
-    .use-case-examples ul {
-      list-style: none;
-      padding: 0;
-    }
-
-    .use-case-examples li {
-      font-size: 13px;
-      color: var(--gray-3);
-      margin-bottom: 8px;
-      padding-left: 20px;
-      position: relative;
-    }
-
-    .use-case-examples li::before {
-      content: '✓';
-      position: absolute;
-      left: 0;
-      color: var(--success);
-      font-weight: 700;
-    }
-
-    /* Variables Section */
-    .variables-section {
-      background: var(--bg);
-    }
-
-    .variables-intro {
-      background: white;
-      border: 2px solid var(--accent-light);
-      border-radius: 12px;
-      padding: 32px;
-      margin-bottom: 40px;
-      text-align: center;
-    }
-
-    .variables-intro h3 {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 12px;
-    }
-
-    .variables-intro p {
-      font-size: 16px;
-      color: var(--gray-3);
-      line-height: 1.6;
-    }
-
-    .variables-categories {
-      margin-top: 40px;
-    }
-
-    .variable-category {
-      margin-bottom: 40px;
-    }
-
-    .category-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 20px;
-      padding-bottom: 12px;
-      border-bottom: 2px solid var(--accent-light);
-    }
-
-    .variables-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .variable-card {
-      background: white;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      transition: all 0.2s;
-    }
-
-    .variable-card:hover {
-      border-color: var(--accent);
-      box-shadow: var(--shadow-sm);
-      transform: translateY(-2px);
-    }
-
-    .variable-name {
-      font-family: 'Monaco', 'Consolas', monospace;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .variable-desc {
-      font-size: 13px;
-      color: var(--text);
-      margin-bottom: 4px;
-      font-weight: 500;
-    }
-
-    .variable-example {
-      font-size: 12px;
-      color: var(--gray-3);
-      font-style: italic;
-    }
-
-    /* How It Works Section */
-    .how-it-works-section {
-      background: white;
-    }
-
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
-      margin-top: 40px;
-    }
-
-    .step {
-      text-align: center;
-      position: relative;
-    }
-
-    .step-number {
-      width: 60px;
-      height: 60px;
-      background: linear-gradient(135deg, #6B46C1 0%, #5B21B6 100%);
-      color: white;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      font-weight: 800;
-      margin: 0 auto 20px;
-      box-shadow: var(--shadow-md);
-    }
-
-    .step h3 {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: var(--text);
-    }
-
-    .step p {
-      font-size: 14px;
-      color: var(--gray-3);
-      line-height: 1.6;
-    }
-
-    .step::after {
-      content: '→';
-      position: absolute;
-      top: 30px;
-      right: -12px;
-      font-size: 24px;
-      color: var(--accent-light);
-      font-weight: 700;
-    }
-
-    .step:last-child::after {
-      display: none;
-    }
-
-    /* Pricing Section */
-    .pricing-section {
-      background: var(--bg);
-    }
-
-    .pricing-card {
-      background: white;
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 48px;
-      max-width: 600px;
-      margin: 40px auto 0;
-      text-align: center;
-      box-shadow: var(--shadow-xl);
-    }
-
-    .pricing-badge {
-      display: inline-block;
-      background: var(--success);
-      color: white;
-      padding: 8px 20px;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 24px;
-    }
-
-    .price {
-      font-size: 72px;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 16px;
-      line-height: 1;
-    }
-
-    .price-period {
-      font-size: 20px;
-      color: var(--gray-3);
-      margin-bottom: 32px;
-    }
-
-    .pricing-features {
-      text-align: left;
-      margin: 32px 0;
-    }
-
-    .pricing-features li {
-      font-size: 16px;
-      color: var(--text);
-      margin-bottom: 16px;
-      padding-left: 32px;
-      position: relative;
-    }
-
-    .pricing-features li::before {
-      content: '✓';
-      position: absolute;
-      left: 0;
-      color: var(--success);
-      font-weight: 700;
-      font-size: 20px;
-    }
-
-    /* Privacy Section */
-    .privacy-section {
-      background: white;
-    }
-
-    .privacy-content {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    .privacy-highlight {
-      background: linear-gradient(135deg, #6B46C1 0%, #5B21B6 100%);
-      color: white;
-      border-radius: 12px;
-      padding: 40px;
-      margin-bottom: 40px;
-      text-align: center;
-    }
-
-    .privacy-highlight h3 {
-      font-size: 28px;
-      font-weight: 800;
-      margin-bottom: 16px;
-    }
-
-    .privacy-highlight p {
-      font-size: 18px;
-      opacity: 0.95;
-    }
-
-    .privacy-blocks {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-      margin: 40px 0;
-    }
-
-    .privacy-block {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 28px;
-    }
-
-    .privacy-block-icon {
-      font-size: 36px;
-      margin-bottom: 16px;
-    }
-
-    .privacy-block h4 {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: var(--text);
-    }
-
-    .privacy-block p {
-      font-size: 14px;
-      color: var(--gray-3);
-      line-height: 1.6;
-    }
-
-    .privacy-details {
-      margin-top: 40px;
-    }
-
-    .privacy-details h3 {
-      font-size: 24px;
-      font-weight: 700;
-      margin-top: 32px;
-      margin-bottom: 16px;
-      color: var(--text);
-    }
-
-    .privacy-details p {
-      font-size: 15px;
-      color: var(--gray-3);
-      margin-bottom: 16px;
-      line-height: 1.7;
-    }
-
-    .privacy-details ul {
-      margin: 16px 0 16px 32px;
-      list-style: none;
-    }
-
-    .privacy-details li {
-      font-size: 15px;
-      color: var(--gray-3);
-      margin-bottom: 12px;
-      position: relative;
-      padding-left: 24px;
-    }
-
-    .privacy-details li::before {
-      content: '•';
-      position: absolute;
-      left: 0;
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 20px;
-    }
-
-    .privacy-details strong {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* FAQ Section */
-    .faq-section {
-      background: var(--bg);
-    }
-
-    .faq-list {
-      max-width: 900px;
-      margin: 40px auto 0;
-    }
-
-    .faq-item {
-      background: white;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 16px;
-      overflow: hidden;
-    }
-
-    .faq-question {
-      padding: 24px 28px;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: all 0.2s;
-    }
-
-    .faq-question:hover {
-      background: var(--gray-1);
-    }
-
-    .faq-toggle {
-      font-size: 20px;
-      color: var(--accent);
-      transition: transform 0.3s;
-    }
-
-    .faq-item.active .faq-toggle {
-      transform: rotate(180deg);
-    }
-
-    .faq-answer {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.3s ease;
-    }
-
-    .faq-answer-content {
-      padding: 0 28px 24px;
-      font-size: 15px;
-      color: var(--gray-3);
-      line-height: 1.7;
-    }
-
-    .faq-item.active .faq-answer {
-      max-height: 500px;
-    }
-
-    /* Support Section */
-    .support-section {
-      background: white;
-    }
-
-    .support-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      margin-top: 40px;
-    }
-
-    .support-card {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 32px;
-      text-align: center;
-    }
-
-    .support-icon {
-      font-size: 48px;
-      margin-bottom: 20px;
-    }
-
-    .support-card h3 {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: var(--text);
-    }
-
-    .support-card p {
-      font-size: 14px;
-      color: var(--gray-3);
-      margin-bottom: 20px;
-      line-height: 1.6;
-    }
-
-    .support-link {
-      display: inline-block;
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 15px;
-      transition: color 0.2s;
-    }
-
-    .support-link:hover {
-      color: var(--accent-hover);
-    }
-
-    /* CTA Section */
-    .cta-section {
-      padding: 80px 5%;
-      background: linear-gradient(135deg, #6B46C1 0%, #5B21B6 100%);
-      color: white;
-      text-align: center;
-    }
-
-    .cta-container {
-      max-width: 800px;
-      margin: 0 auto;
-    }
-
-    .cta-section h2 {
-      font-size: 42px;
-      font-weight: 800;
-      margin-bottom: 20px;
-      letter-spacing: -1px;
-    }
-
-    .cta-section p {
-      font-size: 20px;
-      margin-bottom: 40px;
-      opacity: 0.95;
-    }
-
-    /* Footer */
-    footer {
-      background: var(--text);
-      color: var(--gray-3);
-      padding: 60px 5% 30px;
-    }
-
-    .footer-container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .footer-content {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 40px;
-      margin-bottom: 40px;
-    }
-
-    .footer-section h4 {
-      color: white;
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
-
-    .footer-section a {
-      color: var(--gray-3);
-      text-decoration: none;
-      font-size: 14px;
-      display: block;
-      margin-bottom: 10px;
-      transition: color 0.2s;
-    }
-
-    .footer-section a:hover {
-      color: var(--accent-light);
-    }
-
-    .footer-bottom {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 30px;
-      text-align: center;
-      font-size: 14px;
-    }
-
-    /* Responsive */
-    @media (max-width: 1024px) {
-      .playground,
-      .use-cases-grid,
-      .privacy-blocks {
-        grid-template-columns: 1fr;
-      }
-
-      .features-grid,
-      .variables-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .steps-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .step::after {
-        display: none;
-      }
-    }
-
-    @media (max-width: 768px) {
-      h1 {
-        font-size: 38px;
-      }
-
-      .section-title {
-        font-size: 32px;
-      }
-
-      .hero-cta {
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .nav-links {
-        display: none;
-      }
-
-      .features-grid,
-      .variables-grid,
-      .steps-grid,
-      .support-grid,
-      .footer-content {
-        grid-template-columns: 1fr;
-      }
-
-      .hero-stats {
-        flex-direction: column;
-        gap: 30px;
-      }
-
-      .price {
-        font-size: 56px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Populate Snippets – Universal Text Expander for Chrome</title>
+<meta name="description" content="Populate Snippets is a fast, lightweight universal text expander for Chrome. Create reusable snippets and expand them anywhere by typing pop. Free, private, local-only.">
+<link rel="icon" type="image/png" href="https://i.postimg.cc/T17zrDd0/icon128.png">
+<style>
+  :root{
+    --bg:#F5F4FA; --white:#fff; --text:#1F2937; --muted:#6B7280; --border:#E2E0EC;
+    --accent:#6B46C1; --accent-2:#5B21B6; --accent-soft:#EDE7FB; --ink:#1E1047;
+    --orange:#EA7A1E; --yellow:#FEF6DA; --green:#10B981;
+    --grad:linear-gradient(135deg,#6B46C1 0%,#4C1D95 100%);
+    --shadow:0 10px 30px -12px rgba(46,16,101,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:inherit}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+  code,.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+  .pop{color:var(--orange);font-weight:700}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none}
+  .brand img{width:34px;height:34px;border-radius:8px}
+  .links{display:flex;gap:26px;align-items:center}
+  .links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:14px}
+  .links a:hover{color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;transition:transform .15s,box-shadow .15s;border:0;cursor:pointer}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:var(--shadow)}
+  .btn-light{background:#fff;color:var(--accent);box-shadow:var(--shadow)}
+  .btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45)}
+  .links .btn{padding:9px 18px;font-size:14px;color:#fff}
+
+  /* Hero */
+  .hero{background:var(--grad);color:#fff;padding:72px 0 0;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;margin-bottom:22px}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+  h1{font-size:54px;line-height:1.08;font-weight:800;letter-spacing:-1.2px;margin-bottom:18px}
+  h1 em{font-style:normal;background:#fff;color:var(--ink);padding:0 10px;border-radius:10px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:.85em}
+  .lead{font-size:19px;opacity:.94;margin-bottom:30px;max-width:560px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap}
+  .facts{display:flex;gap:34px;margin:40px 0 0;padding-bottom:56px;flex-wrap:wrap}
+  .fact b{display:block;font-size:26px;font-weight:800;line-height:1.2}
+  .fact span{font-size:13px;opacity:.85}
+
+  /* Gmail mockup in hero */
+  .mock-mail{background:#fff;color:var(--text);border-radius:16px 16px 0 0;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);padding:22px 24px 0;align-self:end}
+  .mail-row{border-bottom:1px solid #EEE;padding:8px 0;font-size:14px;color:#888}
+  .mail-body{padding:14px 0 0;font-size:14px;min-height:300px;position:relative}
+  .typed::after{content:'';display:inline-block;width:2px;height:16px;background:var(--text);margin-left:1px;vertical-align:-3px;animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .suggest{position:absolute;top:36px;left:20px;right:10px;border:1.5px solid #5B8DEF;border-radius:10px;background:#fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.25);padding:6px}
+  .sg{padding:9px 12px;border-radius:7px}
+  .sg.on{background:#E8F0FE}
+  .sg b{display:block;font-size:13px;color:#202124;font-weight:600}
+  .sg small{display:block;font-size:12px;color:#5f6368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* Sections */
+  section.s{padding:84px 0}
+  .s.white{background:#fff}
+  .head{text-align:center;max-width:720px;margin:0 auto 48px}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 12px;border-radius:99px;margin-bottom:12px}
+  h2{font-size:38px;line-height:1.15;font-weight:800;letter-spacing:-.8px;margin-bottom:12px}
+  .sub{color:var(--muted);font-size:17px}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .step{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px}
+  .num{width:40px;height:40px;border-radius:10px;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:14px}
+  .step h3{font-size:17px;margin-bottom:6px}
+  .step p{font-size:14px;color:var(--muted)}
+  .kbd{display:inline-block;background:#fff;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px;font-weight:700;font-family:ui-monospace,Menlo,monospace;color:var(--text)}
+
+  /* Playground */
+  .play{display:grid;grid-template-columns:300px 1fr;gap:24px}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .panel-h{background:var(--grad);color:#fff;font-weight:700;padding:14px 18px;font-size:15px}
+  .plist{padding:12px;max-height:440px;overflow:auto}
+  .pcard{border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s,transform .15s;background:#fff;width:100%;text-align:left;font:inherit}
+  .pcard:hover{border-color:var(--accent);transform:translateX(3px)}
+  .pcard b{display:block;color:var(--accent);font-size:14px}
+  .pcard small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+  .editor{padding:18px;position:relative}
+  #demo{width:100%;min-height:260px;padding:14px;border:1.5px solid var(--border);border-radius:10px;font:15px/1.6 inherit;font-family:inherit;resize:vertical;transition:background .3s}
+  #demo:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  #dd{position:absolute;left:34px;right:34px;top:70px;display:none;border:1.5px solid #5B8DEF;border-radius:10px;background:#fff;box-shadow:0 12px 26px -10px rgba(0,0,0,.3);padding:6px;z-index:5;max-height:230px;overflow:auto}
+  #dd .sg{cursor:pointer}
+  .hint{margin-top:14px;background:var(--yellow);border:1.5px solid var(--orange);border-radius:10px;padding:12px 16px;font-size:14px}
+  .hint .o{color:var(--orange);font-weight:700}
+
+  /* Features */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:26px;transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .ico{width:44px;height:44px;border-radius:11px;background:var(--accent-soft);display:grid;place-items:center;font-size:22px;margin-bottom:14px}
+  .card h3{font-size:18px;margin-bottom:6px}
+  .card p{font-size:14px;color:var(--muted)}
+
+  /* App tour */
+  .tour{display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:center}
+  .app{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:200px 1fr;font-size:12px}
+  .app-side{border-right:1px solid var(--border);background:#FAFAFC}
+  .app-brand{background:var(--grad);color:#fff;padding:14px;display:flex;gap:8px;align-items:center}
+  .app-brand img{width:28px;height:28px;border-radius:6px}
+  .app-brand b{display:block;font-size:14px;line-height:1.1}
+  .app-brand small{opacity:.85}
+  .folders{margin:10px;border:1px solid var(--border);border-radius:8px;background:#fff;overflow:hidden}
+  .folders div{padding:5px 10px;border-bottom:1px solid #F1F0F6}
+  .folders div:first-child{background:var(--accent);color:#fff;font-weight:700}
+  .folders div:last-child{border:0}
+  .mini{margin:0 10px 8px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:8px}
+  .mini b{color:var(--accent);display:block}
+  .mini small{color:var(--muted);font-size:11px}
+  .app-main{padding:0 0 14px}
+  .tabs{display:flex;gap:16px;border-bottom:1px solid var(--border);padding:12px 14px 0;font-weight:700;color:var(--muted);overflow:hidden;white-space:nowrap}
+  .tabs span{padding-bottom:9px}
+  .tabs .on{color:var(--accent);border-bottom:3px solid var(--accent)}
+  .app-main h4{font-size:18px;margin:14px 14px 10px}
+  .field{margin:0 14px 10px}
+  .field label{display:block;font-weight:700;margin-bottom:4px}
+  .field div{border:1px solid var(--border);border-radius:7px;padding:7px 9px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#fff}
+  .field .ta{min-height:64px;white-space:pre-line}
+  .app-btns{display:flex;gap:8px;margin:0 14px 10px}
+  .app-btns span{padding:7px 12px;border-radius:7px;font-weight:700;border:1px solid var(--border)}
+  .app-btns span:first-child{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .app-tip{margin:0 14px;background:var(--yellow);border:1px solid var(--orange);border-radius:7px;padding:7px 9px}
+  .tour ul{list-style:none}
+  .tour li{display:flex;gap:12px;margin-bottom:18px}
+  .tour li .ico{flex:0 0 40px;height:40px;margin:0}
+  .tour li b{display:block}
+  .tour li p{color:var(--muted);font-size:14px}
+
+  /* Variables */
+  .vars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .var{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .var code{color:var(--accent);font-weight:700;font-size:13px}
+  .var p{font-size:12px;color:var(--muted)}
+
+  /* Use cases */
+  .uses{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .use{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .use .e{font-size:30px}
+  .use h3{font-size:16px;margin:8px 0 6px}
+  .use p{font-size:13px;color:var(--muted)}
+
+  /* Store */
+  .store{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .store-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:30px;box-shadow:var(--shadow)}
+  .store-top{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+  .store-top img{width:64px;height:64px;border-radius:14px}
+  .store-top h3{font-size:22px}
+  .store-top small{color:var(--muted)}
+  .meta{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:18px 0}
+  .meta div{padding:14px;text-align:center;border-right:1px solid var(--border)}
+  .meta div:last-child{border:0}
+  .meta b{display:block;font-size:20px}
+  .meta span{font-size:12px;color:var(--muted)}
+  .stars{color:#D1D5DB;font-size:20px;letter-spacing:2px}
+  .price{font-size:64px;font-weight:800;color:var(--accent);line-height:1}
+  .checks{list-style:none;margin:18px 0}
+  .checks li{padding-left:28px;position:relative;margin-bottom:9px;font-size:15px}
+  .checks li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:800}
+
+  /* Privacy */
+  .priv{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:36px}
+  .policy{background:#fff;border:1px solid var(--border);border-radius:14px;padding:32px;max-width:860px;margin:0 auto}
+  .policy h3{font-size:19px;margin:22px 0 8px}
+  .policy h3:first-child{margin-top:0}
+  .policy p,.policy li{font-size:15px;color:#4B5563}
+  .policy ul{margin:6px 0 6px 20px}
+  .policy li{margin-bottom:6px}
+  .policy strong{color:var(--text)}
+
+  /* FAQ */
+  .faq{max-width:820px;margin:0 auto}
+  details{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+  summary{padding:18px 22px;font-weight:700;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:'+';color:var(--accent);font-size:22px;line-height:1}
+  details[open] summary::after{content:'–'}
+  details p{padding:0 22px 18px;color:var(--muted);font-size:15px}
+
+  /* CTA + footer */
+  .final{background:var(--grad);color:#fff;text-align:center;padding:80px 0}
+  .final h2{color:#fff}
+  .final p{opacity:.92;font-size:18px;margin-bottom:28px}
+  footer{background:var(--ink);color:#B8B2D1;padding:44px 0 28px;font-size:14px}
+  .foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:26px}
+  .foot h4{color:#fff;margin-bottom:10px;font-size:15px}
+  .foot a{display:block;text-decoration:none;margin-bottom:6px}
+  .foot a:hover{color:#fff}
+  .copy{border-top:1px solid rgba(255,255,255,.1);padding-top:20px;text-align:center}
+
+  @media (max-width:980px){
+    .hero-grid,.tour,.store,.play{grid-template-columns:1fr}
+    .steps,.uses,.priv,.vars{grid-template-columns:repeat(2,1fr)}
+    .grid3{grid-template-columns:repeat(2,1fr)}
+    .mock-mail{max-width:520px;width:100%;margin:0 auto}
+  }
+  @media (max-width:640px){
+    .links a:not(.btn){display:none}
+    h1{font-size:38px} h2{font-size:30px}
+    .steps,.uses,.priv,.grid3,.vars{grid-template-columns:1fr}
+    .app{grid-template-columns:1fr}
+    .app-side{display:none}
+    .facts{gap:22px}
+    section.s{padding:60px 0}
+  }
+</style>
 </head>
 <body>
-  <nav>
-    <div class="nav-container">
-      <div class="logo-section">
-        <img src="https://i.postimg.cc/T17zrDd0/icon128.png" alt="Populate Snippets" class="logo">
-        <div class="logo-text">Populate Snippets</div>
+
+<nav>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="https://i.postimg.cc/T17zrDd0/icon128.png" alt="">Populate Snippets</a>
+    <div class="links">
+      <a href="#why">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#playground">Playground</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/populate-snippets/mkofijdjpbnhkkhfgaakcilndooacdaa">Add to Chrome</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="badge"><span class="dot"></span>Built for the CM team · v3.6 · Works in Falcon</div>
+      <h1>Lost TextExpander?<br>Just type <em>pop.</em></h1>
+      <p class="lead">Populate Snippets is the CM team's own text expander, built by Raman after we lost access to TextExpander. Type <b>pop.</b> in Falcon, Gmail or Slack and your saved replies are right there.</p>
+      <div class="cta">
+        <a class="btn btn-light" href="https://chromewebstore.google.com/detail/populate-snippets/mkofijdjpbnhkkhfgaakcilndooacdaa">🚀 Add to Chrome — it's free</a>
+        <a class="btn btn-ghost" href="#playground">Try the playground</a>
       </div>
-      <div class="nav-links">
-        <a href="#playground">Playground</a>
-        <a href="#features">Features</a>
-        <a href="#use-cases">Use Cases</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#faq">FAQ</a>
-        <a href="https://chromewebstore.google.com/detail/populate-snippets/mkofijdjpbnhkkhfgaakcilndooacdaa?authuser=0&hl=en-GB" class="install-btn">Install Extension</a>
+      <div class="facts">
+        <div class="fact"><b>11</b><span>teammates using it</span></div>
+        <div class="fact"><b>v3.6</b><span>updated 2026</span></div>
+        <div class="fact"><b>Falcon</b><span>ready to go</span></div>
+        <div class="fact"><b>100%</b><span>stored on your device</span></div>
       </div>
     </div>
-  </nav>
-
-  <section class="hero">
-    <div class="hero-container">
-      <div class="hero-badge">
-        <span class="dot"></span>
-        <span>BETA v3.6 • FREE FOREVER</span>
-      </div>
-      
-      <h1>Type Less. Do More.</h1>
-      
-      <p class="hero-subtitle">
-        The universal text expander that works everywhere. Transform shortcuts into full text instantly across Gmail, Slack, and every application you use. Built for professionals who value their time.
-      </p>
-      
-      <div class="hero-cta">
-        <a href="https://chrome.google.com/webstore" class="btn-primary">
-          🚀 Install Free Extension
-        </a>
-        <a href="#playground" class="btn-secondary">
-          Try the Playground
-        </a>
-      </div>
-
-      <div class="hero-stats">
-        <div class="stat">
-          <div class="stat-number">SO MANY!</div>
-          <div class="stat-label">Hours Saved</div>
-        </div>
-        <div class="stat">
-          <div class="stat-number">100%</div>
-          <div class="stat-label">Free Forever</div>
-        </div>
-        <div class="stat">
-          <div class="stat-number">0ms</div>
-          <div class="stat-label">Latency</div>
+    <div class="mock-mail" aria-hidden="true">
+      <div class="mail-row">Recipients</div>
+      <div class="mail-row">Subject</div>
+      <div class="mail-body">
+        <span class="typed mono">pop.</span>
+        <div class="suggest">
+          <div class="sg on"><b>pop.billbackbilling</b><small>Hey there, We follow Ofgem backbilling rules. If charges are over 12 months…</small></div>
+          <div class="sg"><b>pop.billcreditnote</b><small>Hey there, Credits (like reversals) are issued on a separate credit note…</small></div>
+          <div class="sg"><b>pop.prepaytopup</b><small>Hey there, Sorry your prepay meter isn't taking top-ups. Let's check…</small></div>
+          <div class="sg"><b>pop.followup</b><small>Hi {{name}}, Just following up on our conversation from {{date}}…</small></div>
+          <div class="sg"><b>pop.signoff</b><small>Best regards, {{agentname}} {{teamname}}</small></div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</header>
 
-  <section id="playground" class="section playground-section">
-    <div class="section-container">
-      <div class="section-header">
-        <h2 class="section-title">Interactive Playground</h2>
-        <p class="section-subtitle">
-          Try it yourself! Type a shortcut below and press Enter to see how snippets expand in real-time with variable substitution.
-        </p>
+<section class="s white" id="why">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Why it exists</span>
+      <h2>Built by the team, for the team</h2>
+      <p class="sub">When the CM team lost access to TextExpander, Falcon work got a lot slower. Retyping the same replies all day wasn't an option, so Raman built a replacement.</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="ico">🦅</div><h3>Made for Falcon</h3><p>Type <span class="pop">pop.</span> in Falcon to see suggestions and press Enter to expand. In magic ink, press <span class="kbd">Ctrl</span>+<span class="kbd">V</span> after Enter to paste.</p></div>
+      <div class="card"><div class="ico">📂</div><h3>Team folders ready</h3><p>Snippets are organised into the folders CM uses every day: EMT, Billing, Pre-payment, Smart Products, SME and Vulnerable, plus your own MySnippets.</p></div>
+      <div class="card"><div class="ico">🔁</div><h3>Same habit, new shortcut</h3><p>If you used TextExpander, you already know how this works. Just start every shortcut with <span class="pop">pop.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="how">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">How it works</span>
+      <h2>Up and running in a minute</h2>
+      <p class="sub">No sign-up. No setup wizard. Install, add a snippet, type <span class="pop">pop.</span></p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Add to Chrome</h3><p>One click from the Chrome Web Store. No account or card needed.</p></div>
+      <div class="step"><div class="num">2</div><h3>Create a snippet</h3><p>Give it a shortcut like <code>pop.thanks</code>, write the text, and drop in variables such as <code>{{name}}</code>.</p></div>
+      <div class="step"><div class="num">3</div><h3>Type <span class="pop">pop.</span></h3><p>In any text box a suggestion list appears. Keep typing to filter it down.</p></div>
+      <div class="step"><div class="num">4</div><h3>Press <span class="kbd">Enter</span></h3><p>The snippet expands in place. In rich editors, follow with <span class="kbd">Ctrl</span>+<span class="kbd">V</span> to paste it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s white" id="playground">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Playground</span>
+      <h2>Try it right here</h2>
+      <p class="sub">Type <span class="pop">pop.</span> in the box below, pick a suggestion, and press Enter. Variables fill with sample data.</p>
+    </div>
+    <div class="play">
+      <div class="panel">
+        <div class="panel-h">📝 Sample snippets</div>
+        <div class="plist" id="plist"></div>
       </div>
-
-      <div class="playground">
-        <div class="snippets-panel">
-          <div class="panel-header">
-            📝 Available Snippets
-          </div>
-          <div class="snippets-list" id="snippetsList">
-            <!-- Snippets will be dynamically loaded here -->
-          </div>
-        </div>
-
-        <div class="editor-panel">
-          <div class="editor-header">
-            ✍️ Type Here to Test
-          </div>
-          <div class="editor-toolbar">
-            <button class="toolbar-btn" onclick="clearEditor()">Clear</button>
-            <button class="toolbar-btn" onclick="insertSnippet('pop.email')">Try pop.email</button>
-            <button class="toolbar-btn" onclick="insertSnippet('pop.meeting')">Try pop.meeting</button>
-            <button class="toolbar-btn" onclick="insertSnippet('pop.support')">Try pop.support</button>
-          </div>
-          <div class="editor-content">
-            <textarea 
-              id="demoEditor" 
-              class="demo-input" 
-              placeholder="Start typing... Try 'pop.email' or 'pop.meeting' and press Enter to see the expansion!&#10;&#10;Variables like {{name}}, {{email}}, and {{date}} will be automatically replaced with sample data."></textarea>
-            
-            <div class="expansion-hint">
-              <strong>💡 How it works:</strong> Type any shortcut (like <span class="kbd">pop.email</span>) and press <span class="kbd">Enter</span> to expand it instantly. All variables like {{name}} will be replaced automatically!
-            </div>
-          </div>
+      <div class="panel">
+        <div class="panel-h" style="background:#F3F2F8;color:var(--text)">✍️ Type here</div>
+        <div class="editor">
+          <textarea id="demo" placeholder="Try typing pop. …" autocomplete="off" spellcheck="false"></textarea>
+          <div id="dd" role="listbox"></div>
+          <div class="hint">Type <span class="o">pop.</span> to see suggestions · Use <span class="kbd">↑</span><span class="kbd">↓</span> to choose · Press <span class="o">Enter</span> to expand</div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="how-it-works" class="section how-it-works-section">
-    <div class="section-container">
-      <div class="section-header">
-        <h2 class="section-title">How It Works</h2>
-        <p class="section-subtitle">
-          Get started in minutes with our simple 4-step process.
-        </p>
+<section class="s" id="features">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Features</span>
+      <h2>Everything you need, nothing you don't</h2>
+      <p class="sub">Built by someone who writes the same replies all day, for people who do too.</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="ico">⚡</div><h3>Inline suggestions</h3><p>Type <span class="pop">pop.</span> and a live dropdown shows matching snippets with a preview of each, right where you're typing.</p></div>
+      <div class="card"><div class="ico">🌍</div><h3>Works almost everywhere</h3><p>Email, Slack, web forms, CRMs and support tools — if it's a text box in Chrome, it should work.</p></div>
+      <div class="card"><div class="ico">🎯</div><h3>Smart variables</h3><p>Use <code>{{name}}</code>, <code>{{date}}</code>, <code>{{accountnumber}}</code> and more, managed from their own Variables tab.</p></div>
+      <div class="card"><div class="ico">📁</div><h3>Folders</h3><p>Group snippets by team or topic — Billing, Pre-payment, SME, MySnippets — or browse everything in All Folders.</p></div>
+      <div class="card"><div class="ico">🔍</div><h3>Instant search</h3><p>Search by shortcut or by text inside the snippet, so you find it even if you've forgotten the name.</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>Private by design</h3><p>Snippets live in your browser's local storage. No servers, no accounts, nothing sent anywhere.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s white">
+  <div class="wrap tour">
+    <div class="app" aria-hidden="true">
+      <div class="app-side">
+        <div class="app-brand"><img src="https://i.postimg.cc/T17zrDd0/icon128.png" alt=""><div><b>Populate Snippets</b><small>Just type pop.</small></div></div>
+        <div class="folders"><div>✓ All Folders (Global)</div><div>EMT</div><div>Billing</div><div>Pre-payment</div><div>Smart Products</div><div>SME</div><div>Vulnerable</div><div>MySnippets</div></div>
+        <div class="mini"><b>✏️ pop.billbackbilling</b><small>Hey there, We follow Ofgem backbilling rules…</small></div>
+        <div class="mini"><b>✏️ pop.billcreditnote</b><small>Hey there, Credits are issued on a separate…</small></div>
       </div>
-
-      <div class="steps-grid">
-        <div class="step">
-          <div class="step-number">1</div>
-          <h3>Install Extension</h3>
-          <p>Add Populate Snippets to Chrome in one click. No signup required, no credit card needed.</p>
-        </div>
-
-        <div class="step">
-          <div class="step-number">2</div>
-          <h3>Create Snippets</h3>
-          <p>Define shortcuts and their expanded text. Use variables like {{name}} for dynamic content.</p>
-        </div>
-
-        <div class="step">
-          <div class="step-number">3</div>
-          <h3>Type Shortcut</h3>
-          <p>Type "pop." followed by your shortcut anywhere - Gmail, Slack, any text field.</p>
-        </div>
-
-        <div class="step">
-          <div class="step-number">4</div>
-          <h3>Expand & Paste</h3>
-          <p>Press Enter to expand, then Ctrl+V to paste. Your text appears instantly with all variables filled.</p>
-        </div>
+      <div class="app-main">
+        <div class="tabs"><span class="on">💬 Snippets</span><span>⚡ Variables</span><span>Slack</span><span>Submit</span><span>Break</span></div>
+        <h4>All Snippets</h4>
+        <div class="field"><label>Shortcut</label><div>pop.shortcut</div></div>
+        <div class="field"><label>Expansion Text</label><div class="ta">Best regards,
+{{name}}
+Community Manager</div></div>
+        <div class="app-btns"><span>Save Snippet</span><span>Clear Form</span></div>
+        <div class="app-tip">Type <span class="pop">pop.</span> to see suggestions · Press <span class="pop">Enter</span> to expand</div>
       </div>
     </div>
-  </section>
-
-  <section id="features" class="section features-section">
-    <div class="section-container">
-      <div class="section-header">
-        <h2 class="section-title">Powerful Features</h2>
-        <p class="section-subtitle">
-          Everything you need to supercharge your productivity.
-        </p>
-      </div>
-
-      <div class="features-grid">
-        <div class="feature-card">
-          <span class="feature-icon">⚡</span>
-          <h3>Lightning Fast</h3>
-          <p>Zero latency expansion. Type your shortcut and press Enter - your text appears instantly. No loading, no delays.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon">🌍</span>
-          <h3>Works Everywhere</h3>
-          <p>Gmail, Slack, Facebook, Twitter, Zendesk, Salesforce, and any text field across the web. One extension, universal coverage.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon">🎯</span>
-          <h3>Smart Variables</h3>
-          <p>Use {{name}}, {{email}}, {{date}}, {{accountnumber}} and 20+ more variables. Create personalized templates that adapt automatically.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon">📁</span>
-          <h3>Organized Folders</h3>
-          <p>Organize snippets by project, client, team, or use case. Folder-specific snippets keep everything tidy and accessible.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon">🔒</span>
-          <h3>Privacy First</h3>
-          <p>All data stored locally on your device. We never see, collect, or transmit your snippets. Your data stays yours.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon">💼</span>
-          <h3>Team Ready</h3>
-          <p>Perfect for customer support, sales, operations, and any team that types repetitive messages daily.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon">🔍</span>
-          <h3>Quick Search</h3>
-          <p>Find any snippet instantly with fuzzy search. No more scrolling through endless lists to find what you need.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon">📊</span>
-          <h3>Import/Export</h3>
-          <p>Backup your snippets or share them with your team. Full import and export functionality included.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon">🎨</span>
-          <h3>Customizable</h3>
-          <p>Change the trigger prefix, customize keyboard shortcuts, and adjust settings to match your workflow perfectly.</p>
-        </div>
-      </div>
+    <div>
+      <span class="eyebrow">Inside the extension</span>
+      <h2>One tidy panel for all your snippets</h2>
+      <ul style="margin-top:22px">
+        <li><div class="ico">📂</div><div><b>Pick a folder</b><p>Switch between team folders from the dropdown, or stay on All Folders to see everything.</p></div></li>
+        <li><div class="ico">✍️</div><div><b>Write once</b><p>Add a shortcut and the expansion text, hit Save Snippet, and it's ready to use straight away.</p></div></li>
+        <li><div class="ico">📋</div><div><b>Rich editors covered</b><p>Some editors block direct insertion — press Enter, then <span class="kbd">Ctrl</span>+<span class="kbd">V</span> to paste the snippet.</p></div></li>
+      </ul>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="use-cases" class="section use-cases-section">
-    <div class="section-container">
-      <div class="section-header">
-        <h2 class="section-title">Perfect For Your Workflow</h2>
-        <p class="section-subtitle">
-          See how professionals across industries use Populate Snippets to save hours every week.
-        </p>
-      </div>
-
-      <div class="use-cases-grid">
-        <div class="use-case">
-          <div class="use-case-icon">🎧</div>
-          <h3>Customer Support Teams</h3>
-          <p class="use-case-description">
-            Handle 2x more tickets with pre-written responses for common questions. Personalize every message with customer-specific variables.
-          </p>
-          <div class="use-case-examples">
-            <h4>Common Snippets:</h4>
-            <ul>
-              <li>Order status updates</li>
-              <li>Password reset instructions</li>
-              <li>Refund policy explanations</li>
-              <li>Technical troubleshooting steps</li>
-              <li>Escalation templates</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="use-case">
-          <div class="use-case-icon">💰</div>
-          <h3>Sales Professionals</h3>
-          <p class="use-case-description">
-            Close deals faster with instant access to proposals, follow-ups, and objection handlers. Maintain consistency while personalizing every interaction.
-          </p>
-          <div class="use-case-examples">
-            <h4>Common Snippets:</h4>
-            <ul>
-              <li>Meeting follow-up emails</li>
-              <li>Pricing and quote templates</li>
-              <li>Cold outreach messages</li>
-              <li>Demo scheduling responses</li>
-              <li>Contract terms explanations</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="use-case">
-          <div class="use-case-icon">👨‍💼</div>
-          <h3>Recruiters & HR</h3>
-          <p class="use-case-description">
-            Screen candidates faster with templated responses. Send interview invites, rejection letters, and status updates in seconds instead of minutes.
-          </p>
-          <div class="use-case-examples">
-            <h4>Common Snippets:</h4>
-            <ul>
-              <li>Interview invitation emails</li>
-              <li>Application acknowledgments</li>
-              <li>Rejection letters (kind & professional)</li>
-              <li>Offer letter templates</li>
-              <li>Onboarding instructions</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="use-case">
-          <div class="use-case-icon">👨‍💻</div>
-          <h3>Developers & Tech Teams</h3>
-          <p class="use-case-description">
-            Save time on repetitive code snippets, bug report templates, and technical documentation. Keep your team aligned with consistent messaging.
-          </p>
-          <div class="use-case-examples">
-            <h4>Common Snippets:</h4>
-            <ul>
-              <li>Pull request templates</li>
-              <li>Bug report formats</li>
-              <li>Code review comments</li>
-              <li>API documentation snippets</li>
-              <li>Release notes templates</li>
-            </ul>
-          </div>
-        </div>
-      </div>
+<section class="s" id="variables">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Variables</span>
+      <h2>Personal, not robotic</h2>
+      <p class="sub">Wrap a word in double braces and it becomes a variable — like mail merge for any text box.</p>
     </div>
-  </section>
-
-  <section id="variables" class="section variables-section">
-    <div class="section-container">
-      <div class="section-header">
-        <h2 class="section-title">Smart Variables</h2>
-        <p class="section-subtitle">
-          Use dynamic variables to create personalized templates that adapt automatically to each situation.
-        </p>
-      </div>
-
-      <div class="variables-intro">
-        <h3>🎯 How Variables Work</h3>
-        <p>
-          Add variables like {{name}} or {{email}} to your snippets. When you expand the snippet, simply fill in the values and they'll be inserted automatically. It's like mail merge for any text field on the web.
-        </p>
-      </div>
-
-      <div class="variables-categories">
-        <div class="variable-category">
-          <h3 class="category-title">👤 Customer Information</h3>
-          <div class="variables-grid">
-            <div class="variable-card">
-              <div class="variable-name">{{name}}</div>
-              <div class="variable-desc">Customer's full name</div>
-              <div class="variable-example">e.g., Greg Jackson</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{firstname}}</div>
-              <div class="variable-desc">Customer's first name</div>
-              <div class="variable-example">e.g., Greg</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{lastname}}</div>
-              <div class="variable-desc">Customer's surname</div>
-              <div class="variable-example">e.g., Jackson</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{email}}</div>
-              <div class="variable-desc">Email address</div>
-              <div class="variable-example">e.g., <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9afde8fffddaffe2fbf7eaf6ffb4f9f5f7">[email&#160;protected]</a></div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{phone}}</div>
-              <div class="variable-desc">Phone number</div>
-              <div class="variable-example">e.g., 07700 900000</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{accountnumber}}</div>
-              <div class="variable-desc">Account number</div>
-              <div class="variable-example">e.g., A-12345678</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="variable-category">
-          <h3 class="category-title">📍 Address & Location</h3>
-          <div class="variables-grid">
-            <div class="variable-card">
-              <div class="variable-name">{{address}}</div>
-              <div class="variable-desc">Full address</div>
-              <div class="variable-example">e.g., 123 High Street, London</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{postcode}}</div>
-              <div class="variable-desc">Postal/ZIP code</div>
-              <div class="variable-example">e.g., SW1A 1AA</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{city}}</div>
-              <div class="variable-desc">City or town</div>
-              <div class="variable-example">e.g., Manchester</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="variable-category">
-          <h3 class="category-title">💳 Billing & Finance</h3>
-          <div class="variables-grid">
-            <div class="variable-card">
-              <div class="variable-name">{{amount}}</div>
-              <div class="variable-desc">Amount value</div>
-              <div class="variable-example">e.g., £125.50</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{balance}}</div>
-              <div class="variable-desc">Account balance</div>
-              <div class="variable-example">e.g., £-45.20</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{duedate}}</div>
-              <div class="variable-desc">Payment due date</div>
-              <div class="variable-example">e.g., 15 February 2026</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="variable-category">
-          <h3 class="category-title">📅 Date & Time</h3>
-          <div class="variables-grid">
-            <div class="variable-card">
-              <div class="variable-name">{{date}}</div>
-              <div class="variable-desc">Today's date</div>
-              <div class="variable-example">e.g., 12 January 2026</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{month}}</div>
-              <div class="variable-desc">Current month</div>
-              <div class="variable-example">e.g., January</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{year}}</div>
-              <div class="variable-desc">Current year</div>
-              <div class="variable-example">e.g., 2026</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="variable-category">
-          <h3 class="category-title">👨‍💼 Agent Information</h3>
-          <div class="variables-grid">
-            <div class="variable-card">
-              <div class="variable-name">{{agentname}}</div>
-              <div class="variable-desc">Your full name</div>
-              <div class="variable-example">e.g., Sarah Johnson</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{agentfirstname}}</div>
-              <div class="variable-desc">Your first name</div>
-              <div class="variable-example">e.g., Sarah</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{teamname}}</div>
-              <div class="variable-desc">Your team name</div>
-              <div class="variable-example">e.g., Customer Success</div>
-            </div>
-            <div class="variable-card">
-              <div class="variable-name">{{ticketnumber}}</div>
-              <div class="variable-desc">Ticket reference</div>
-              <div class="variable-example">e.g., TICK-2026-123</div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="vars">
+      <div class="var"><code>{{name}}</code><p>Customer's full name</p></div>
+      <div class="var"><code>{{firstname}}</code><p>First name only</p></div>
+      <div class="var"><code>{{email}}</code><p>Email address</p></div>
+      <div class="var"><code>{{phone}}</code><p>Phone number</p></div>
+      <div class="var"><code>{{accountnumber}}</code><p>Account reference</p></div>
+      <div class="var"><code>{{address}}</code><p>Full address</p></div>
+      <div class="var"><code>{{amount}}</code><p>An amount, e.g. £125.50</p></div>
+      <div class="var"><code>{{duedate}}</code><p>Payment due date</p></div>
+      <div class="var"><code>{{date}}</code><p>Today's date</p></div>
+      <div class="var"><code>{{agentname}}</code><p>Your name</p></div>
+      <div class="var"><code>{{teamname}}</code><p>Your team</p></div>
+      <div class="var"><code>{{ticketnumber}}</code><p>Ticket reference</p></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="pricing" class="section pricing-section">
-    <div class="section-container">
-      <div class="section-header">
-        <h2 class="section-title">Simple, Transparent Pricing</h2>
-        <p class="section-subtitle">
-          No hidden fees. No subscriptions. No credit card required. Ever.
-        </p>
+<section class="s white" id="use-cases">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Use cases</span>
+      <h2>Made for repetitive writing</h2>
+    </div>
+    <div class="uses">
+      <div class="use"><div class="e">🎧</div><h3>Customer support</h3><p>Consistent, accurate answers to the questions you get every day.</p></div>
+      <div class="use"><div class="e">🧾</div><h3>Billing &amp; operations</h3><p>Policy explanations, payment plans, credit notes and case notes in seconds.</p></div>
+      <div class="use"><div class="e">💬</div><h3>Slack &amp; chat</h3><p>Quick replies, hand-offs and status updates without retyping.</p></div>
+      <div class="use"><div class="e">📝</div><h3>Forms &amp; admin</h3><p>Fill repeat fields and templated notes in any web form.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="pricing">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">On the Chrome Web Store</span>
+      <h2>Free, and it stays that way</h2>
+    </div>
+    <div class="store">
+      <div class="store-card">
+        <div class="store-top">
+          <img src="https://i.postimg.cc/T17zrDd0/icon128.png" alt="Populate Snippets icon">
+          <div><h3>Populate Snippets</h3><small>Extension · Productivity › Communication</small></div>
+        </div>
+        <p>Universal text expander, works everywhere. To start type <span class="pop">pop.</span></p>
+        <div class="meta">
+          <div><b>11</b><span>users</span></div>
+          <div><b>2026</b><span>latest update</span></div>
+          <div><b class="stars">★★★★★</b><span>no ratings yet</span></div>
+        </div>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:18px">It's early days — if Populate Snippets saves you time, a quick review on the store helps the rest of the team find it.</p>
+        <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/populate-snippets/mkofijdjpbnhkkhfgaakcilndooacdaa/reviews">⭐ Leave the first review</a>
       </div>
-
-      <div class="pricing-card">
-        <div class="pricing-badge">100% FREE FOREVER</div>
+      <div class="store-card" style="text-align:center">
         <div class="price">£0</div>
-        <div class="price-period">No payment required</div>
-        
-        <ul class="pricing-features">
-          <li>Unlimited snippets</li>
-          <li>Unlimited folders</li>
-          <li>All smart variables</li>
-          <li>Works on all websites</li>
-          <li>Completely private (local storage only)</li>
-          <li>Import/Export functionality</li>
-          <li>Quick search</li>
+        <p style="color:var(--muted)">No subscription. No account. No ads.</p>
+        <ul class="checks" style="text-align:left;max-width:320px;margin:22px auto">
+          <li>Unlimited snippets &amp; folders</li>
+          <li>All variables included</li>
+          <li>Inline suggestions &amp; search</li>
+          <li>Stored locally on your device</li>
           <li>Regular updates</li>
           <li>Email support</li>
-          <li>No ads, ever</li>
         </ul>
-
-        <a href="https://chrome.google.com/webstore" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;">
-          🚀 Install Free Extension
-        </a>
-
-        <p style="margin-top: 24px; font-size: 14px; color: var(--gray-3);">
-          We believe in making productivity tools accessible to everyone. Populate Snippets will always be free.
-        </p>
+        <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/populate-snippets/mkofijdjpbnhkkhfgaakcilndooacdaa">🚀 Add to Chrome</a>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="privacy" class="section privacy-section">
-    <div class="section-container">
-      <div class="section-header">
-        <h2 class="section-title">Privacy Policy</h2>
-        <p class="section-subtitle">
-          Your data is yours. We take privacy seriously and have built Populate Snippets with security and transparency in mind.
-        </p>
-      </div>
-
-      <div class="privacy-highlight">
-        <h3>🔒 Privacy-First Architecture</h3>
-        <p>
-          All your data stays on your device. We never see, collect, or transmit your snippets, personal information, or usage data. Period.
-        </p>
-      </div>
-
-      <div class="privacy-blocks">
-        <div class="privacy-block">
-          <div class="privacy-block-icon">💾</div>
-          <h4>Local Storage Only</h4>
-          <p>
-            All snippets and settings are stored locally using Chrome's secure storage API. Your data never leaves your computer.
-          </p>
-        </div>
-
-        <div class="privacy-block">
-          <div class="privacy-block-icon">🚫</div>
-          <h4>No Data Collection</h4>
-          <p>
-            We don't collect, track, or analyze your usage. No analytics, no telemetry, no tracking pixels. Nothing.
-          </p>
-        </div>
-
-        <div class="privacy-block">
-          <div class="privacy-block-icon">🔐</div>
-          <h4>No Cloud Sync</h4>
-          <p>
-            Your snippets stay on your device. We don't offer cloud sync because we don't have servers storing user data.
-          </p>
-        </div>
-
-        <div class="privacy-block">
-          <div class="privacy-block-icon">🛡️</div>
-          <h4>No Third Parties</h4>
-          <p>
-            Zero third-party integrations, analytics tools, or data processors. Your privacy is never compromised.
-          </p>
-        </div>
-      </div>
-
-      <div class="privacy-details">
-        <h3>Information We Do NOT Collect</h3>
-        <p>Populate Snippets is designed with privacy as the foundation. Here's what we explicitly do not collect:</p>
-        <ul>
-          <li><strong>Your snippets or their content</strong> - We never see what you type in your snippets</li>
-          <li><strong>Personal information</strong> - No names, emails, addresses, or identifying data</li>
-          <li><strong>Browsing history</strong> - We don't track which websites you visit</li>
-          <li><strong>Usage analytics</strong> - We don't know how often you use snippets or which ones</li>
-          <li><strong>Typing data</strong> - We don't log your keystrokes or what you type</li>
-          <li><strong>Device information</strong> - No fingerprinting or device tracking</li>
-        </ul>
-
-        <h3>Permissions Explained</h3>
-        <p>Populate Snippets requires certain Chrome permissions to function. Here's exactly why we need each one:</p>
-        <ul>
-          <li><strong>Storage</strong> - To save your snippets locally on your device using Chrome's secure storage API</li>
-          <li><strong>Active Tab</strong> - To detect when you type the trigger phrase (e.g., "pop.") and show snippet suggestions</li>
-          <li><strong>Clipboard Write</strong> - To copy expanded snippets to your clipboard for pasting</li>
-        </ul>
-
-        <h3>How Your Data is Stored</h3>
-        <p>
-          When you create snippets, they are stored using Chrome's local storage API (chrome.storage.local). This data:
-        </p>
-        <ul>
-          <li>Remains on your device only</li>
-          <li>Is encrypted by Chrome's storage system</li>
-          <li>Is only accessible by the Populate Snippets extension</li>
-          <li>Is never transmitted over the internet</li>
-          <li>Is deleted when you uninstall the extension</li>
-        </ul>
-
-        <h3>Data Export & Backup</h3>
-        <p>
-          You can export all your snippets at any time through the extension's settings. The export file is created locally on your device. We recommend backing up your snippets regularly if you have many important ones.
-        </p>
-
-        <h3>Changes to This Policy</h3>
-        <p>
-          If we ever make changes to this privacy policy, we will update this page and the "Last Updated" date below. However, our core commitment to privacy will never change.
-        </p>
-
-        <p><strong>Last Updated:</strong> January 12, 2026</p>
-
-        <h3>Questions About Privacy?</h3>
-        <p>
-          If you have any questions about how we handle privacy or data security, please contact us at <strong><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="fa898f8a8a95888eba8a958a8f969b8e9f8994938a8a9f8e89d4999597">[email&#160;protected]</a></strong>. We're happy to answer any concerns.
-        </p>
-      </div>
+<section class="s white" id="privacy">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Privacy policy</span>
+      <h2>Your snippets stay yours</h2>
+      <p class="sub">Populate Snippets has no servers and no accounts. Here's exactly what that means.</p>
     </div>
-  </section>
-
-  <section id="faq" class="section faq-section">
-    <div class="section-container">
-      <div class="section-header">
-        <h2 class="section-title">Frequently Asked Questions</h2>
-        <p class="section-subtitle">
-          Everything you need to know about Populate Snippets.
-        </p>
-      </div>
-
-      <div class="faq-list">
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            How do I install Populate Snippets?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Click the "Install Free Extension" button at the top of this page. You'll be taken to the Chrome Web Store where you can add the extension with one click. No signup, no payment, no hassle.
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            Does it work on all websites?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Yes! Populate Snippets works on any website with text input fields: Gmail, Slack, Facebook, Twitter, Zendesk, Salesforce, customer support platforms, CRMs, and thousands more. If you can type in it, Populate Snippets works.
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            Is my data safe? Do you store my snippets?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Your data is completely safe because we never see it. All snippets are stored locally on your device using Chrome's secure storage. We have no servers, no database, and no way to access your information. Your snippets are 100% private.
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            How many snippets can I create?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Unlimited! Create as many snippets as you need. There are no artificial limits. We've seen users with over 500 snippets running smoothly.
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            Can I use this on multiple computers?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Yes, install the extension on each computer. To sync snippets between devices, export your snippets from one computer and import them on another. We don't offer automatic cloud sync to maintain your privacy.
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            How do variables work?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Add variables like {{name}} or {{email}} to your snippets. When you expand a snippet, a popup will appear asking you to fill in the variable values. Enter the information and it will be automatically inserted into your text. It's like mail merge for any text field.
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            Can I share snippets with my team?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Yes! Export your snippets and share the file with your team. They can import it into their own extension. This is perfect for standardizing responses across customer support or sales teams.
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            Will this always be free?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Yes, absolutely. Populate Snippets will always be free with all features included. We believe productivity tools should be accessible to everyone.
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            What happens if I uninstall the extension?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Your snippets are stored locally, so uninstalling the extension will delete them. Make sure to export your snippets before uninstalling if you want to keep them. You can always reinstall and import them later.
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            I'm having an issue. How do I get help?
-            <span class="faq-toggle">▼</span>
-          </div>
-          <div class="faq-answer">
-            <div class="faq-answer-content">
-              Email us at <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a4d7d1d4d4cbd6d0e4d4cbd4d1c8c5d0c1d7cacdd4d4c1d0d78ac7cbc9">[email&#160;protected]</a> with details about your issue. Include your browser version and a screenshot if possible. We typically respond within 24-48 hours.
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="priv">
+      <div class="card"><div class="ico">💾</div><h3>Local only</h3><p>Saved with Chrome's local storage on your device.</p></div>
+      <div class="card"><div class="ico">🚫</div><h3>No tracking</h3><p>The extension has no analytics or telemetry.</p></div>
+      <div class="card"><div class="ico">☁️</div><h3>No cloud sync</h3><p>There's nowhere for your data to go.</p></div>
+      <div class="card"><div class="ico">🛡️</div><h3>No third parties</h3><p>Nothing is shared or sold. Ever.</p></div>
     </div>
-  </section>
-
-  <section id="support" class="section support-section">
-    <div class="section-container">
-      <div class="section-header">
-        <h2 class="section-title">Need Help?</h2>
-        <p class="section-subtitle">
-          We're here to help you get the most out of Populate Snippets.
-        </p>
-      </div>
-
-      <div class="support-grid">
-        <div class="support-card">
-          <div class="support-icon">📧</div>
-          <h3>Email Support</h3>
-          <p>
-            Have a question or issue? Email us and we'll respond within 24-48 hours.
-          </p>
-          <a href="/cdn-cgi/l/email-protection#21525451514e535561514e51544d405544524f4851514455520f424e4c" class="support-link">
-            <span class="__cf_email__" data-cfemail="02717772726d707642726d72776e637667716c6b72726776712c616d6f">[email&#160;protected]</span> →
-          </a>
-        </div>
-
-        <div class="support-card">
-          <div class="support-icon">📚</div>
-          <h3>Documentation</h3>
-          <p>
-            Learn how to use all features with our comprehensive guides and tutorials.
-          </p>
-          <a href="#faq" class="support-link">
-            View FAQ →
-          </a>
-        </div>
-
-        <div class="support-card">
-          <div class="support-icon">💡</div>
-          <h3>Feature Requests</h3>
-          <p>
-            Have an idea for a new feature? We'd love to hear from you.
-          </p>
-          <a href="/cdn-cgi/l/email-protection#691a1c1919061b1d291906191c05081d0c1a070019190c1d1a470a0604561a1c0b030c0a1d542f0c081d1c1b0c493b0c181c0c1a1d" class="support-link">
-            Submit Idea →
-          </a>
-        </div>
-      </div>
+    <div class="policy">
+      <h3>What the extension does not collect</h3>
+      <ul>
+        <li>The content of your snippets</li>
+        <li>Personal information such as names, emails or addresses</li>
+        <li>Your browsing history or which sites you use it on</li>
+        <li>Keystrokes or anything else you type</li>
+        <li>Usage statistics about which snippets you use</li>
+      </ul>
+      <h3>Permissions explained</h3>
+      <ul>
+        <li><strong>Storage</strong> — to save your snippets and settings on your device.</li>
+        <li><strong>Page access</strong> — to notice when you type <span class="pop">pop.</span> in a text box and show suggestions. Text is checked in the page and never sent anywhere.</li>
+        <li><strong>Clipboard write</strong> — to copy an expanded snippet so you can paste it in editors that block direct insertion.</li>
+      </ul>
+      <h3>How your data is stored</h3>
+      <p>Snippets are kept in <code>chrome.storage.local</code>. They stay on that device, are only readable by the extension, are never transmitted, and are removed if you uninstall. Use Export to keep a backup or move snippets to another computer.</p>
+      <h3>About this website</h3>
+      <p>This page is served through Cloudflare, which may record basic, anonymous visit statistics. That applies to this website only — not to the extension.</p>
+      <h3>Changes</h3>
+      <p>If this policy changes we'll update this page and the date below.</p>
+      <p style="margin-top:12px"><strong>Last updated:</strong> 11 December 2026 · Questions? <a href="mailto:support@populatesnippets.com" style="color:var(--accent);font-weight:700">support@populatesnippets.com</a></p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="cta-section">
-    <div class="cta-container">
-      <h2>Ready to save hours every week?</h2>
-      <p>Join professionals who use Populate Snippets to work smarter, not harder.</p>
-      <a href="https://chrome.google.com/webstore" class="btn-primary">
-        🚀 Install Free Extension
-      </a>
-      <p style="margin-top: 24px; font-size: 16px; opacity: 0.9;">
-        No signup required • 100% free forever • Install in seconds
-      </p>
+<section class="s" id="faq">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">FAQ</span>
+      <h2>Common questions</h2>
     </div>
-  </section>
-
-  <footer>
-    <div class="footer-container">
-      <div class="footer-content">
-        <div class="footer-section">
-          <h4>Product</h4>
-          <a href="#features">Features</a>
-          <a href="#playground">Playground</a>
-          <a href="#use-cases">Use Cases</a>
-          <a href="#variables">Variables</a>
-          <a href="#pricing">Pricing</a>
-        </div>
-
-        <div class="footer-section">
-          <h4>Resources</h4>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#faq">FAQ</a>
-          <a href="#support">Support</a>
-          <a href="/cdn-cgi/l/email-protection#e99a9c9999869b9da99986999c85889d8c9a878099998c9d9ac78a8684">Contact</a>
-        </div>
-
-        <div class="footer-section">
-          <h4>Legal</h4>
-          <a href="#privacy">Privacy Policy</a>
-          <a href="#privacy">Data Security</a>
-          <a href="#privacy">Terms of Service</a>
-        </div>
-
-        <div class="footer-section">
-          <h4>Install</h4>
-          <a href="https://chrome.google.com/webstore">Chrome Web Store</a>
-          <a href="https://chrome.google.com/webstore">Extension Page</a>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        © 2026 Populate Snippets. All rights reserved. Made with 💜 for productivity enthusiasts.
-      </div>
+    <div class="faq">
+      <details><summary>How do I install it?</summary><p>Open the Chrome Web Store listing and click "Add to Chrome". The extension icon appears in your toolbar — click it to add your first snippet.</p></details>
+      <details><summary>How do I use a snippet?</summary><p>Click into any text box and type <span class="pop">pop.</span> A list of your snippets appears. Keep typing to narrow it down, then press Enter to expand.</p></details>
+      <details><summary>Why do I sometimes need Ctrl + V?</summary><p>Some rich-text editors don't allow extensions to insert text directly. In those, pressing Enter copies the expanded snippet — just press Ctrl + V (Cmd + V on Mac) to paste it.</p></details>
+      <details><summary>Does it work on every website?</summary><p>It works in most text boxes in Chrome, including email, Slack, web forms and CRMs. A few heavily customised editors may need the Ctrl + V step above.</p></details>
+      <details><summary>Is my data safe?</summary><p>Your snippets are stored locally in your browser and never leave your device. There are no servers or accounts behind the extension.</p></details>
+      <details><summary>Can I use it on more than one computer?</summary><p>Yes — install it on each computer, then export your snippets from one and import them on the other. There's no automatic sync, by design.</p></details>
+      <details><summary>Can my team share snippets?</summary><p>Yes. Export a set of snippets and share the file; teammates import it into their own copy. It's a simple way to keep replies consistent across a team.</p></details>
+      <details><summary>What happens if I uninstall?</summary><p>Your snippets are deleted along with the extension, so export a backup first if you want to keep them.</p></details>
+      <details><summary>I've found a problem or have an idea</summary><p>Email <a href="mailto:support@populatesnippets.com" style="color:var(--accent);font-weight:700">support@populatesnippets.com</a> with your Chrome version and a screenshot if you can. Feature ideas are very welcome.</p></details>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
-    // Demo snippets
-    const demoSnippets = [
-      {
-        shortcut: 'pop.email',
-        text: `Hi {{name}},
+<section class="final">
+  <div class="wrap">
+    <h2>Stop retyping. Start popping.</h2>
+    <p>Free, private, and ready in seconds.</p>
+    <a class="btn btn-light" href="https://chromewebstore.google.com/detail/populate-snippets/mkofijdjpbnhkkhfgaakcilndooacdaa">🚀 Add to Chrome</a>
+  </div>
+</section>
 
-Thank you for reaching out to us. I'm here to help you with your inquiry regarding {{subject}}.
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="brand" href="#top" style="color:#fff;margin-bottom:8px"><img src="https://i.postimg.cc/T17zrDd0/icon128.png" alt="">Populate Snippets</a><p style="max-width:280px">Universal text expander for Chrome. Just type pop.</p></div>
+      <div><h4>Product</h4><a href="#how">How it works</a><a href="#playground">Playground</a><a href="#features">Features</a><a href="#variables">Variables</a></div>
+      <div><h4>Help</h4><a href="#faq">FAQ</a><a href="mailto:support@populatesnippets.com">Contact support</a><a href="mailto:support@populatesnippets.com?subject=Feature%20idea">Suggest a feature</a></div>
+      <div><h4>Legal</h4><a href="#privacy">Privacy policy</a><a href="https://chromewebstore.google.com/detail/populate-snippets/mkofijdjpbnhkkhfgaakcilndooacdaa">Chrome Web Store</a></div>
+    </div>
+    <div class="copy">© 2026 Populate Snippets · Made with 💜 for people who type the same thing twice</div>
+  </div>
+</footer>
 
-Best regards,
-{{agentname}}
-{{teamname}}`
-      },
-      {
-        shortcut: 'pop.meeting',
-        text: `Hi {{name}},
+<script>
+  const snippets = [
+    {k:'pop.email', t:`Hi {{name}},\n\nThank you for getting in touch about {{subject}}. I'm looking into this for you now.\n\nBest regards,\n{{agentname}}\n{{teamname}}`},
+    {k:'pop.followup', t:`Hi {{name}},\n\nJust following up on our conversation from {{date}}. Have you had a chance to look over the information about {{subject}}?\n\nBest regards,\n{{agentname}}`},
+    {k:'pop.payment', t:`Hi {{name}},\n\nThanks for your payment of {{amount}} on account {{accountnumber}}. Your next payment is due on {{duedate}}.\n\nBest regards,\n{{agentname}}`},
+    {k:'pop.support', t:`Hi {{name}},\n\nI've reviewed your ticket ({{ticketnumber}}) about {{subject}}. I'll update you within 24–48 hours.\n\nBest regards,\n{{agentname}}\n{{teamname}}`},
+    {k:'pop.thanks', t:`Thank you so much, {{name}}! If there's anything else you need, just let me know.\n\n{{agentname}}`},
+    {k:'pop.signoff', t:`Best regards,\n{{agentname}}\n{{teamname}}`}
+  ];
+  const sample = {
+    name:'Sarah Johnson', subject:'your recent bill', agentname:'Alex Thompson', teamname:'Customer Success',
+    amount:'£125.50', accountnumber:'A-12345678', ticketnumber:'TICK-2026-00123',
+    date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
+    duedate:new Date(Date.now()+14*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})
+  };
+  const fill = t => t.replace(/\{\{(\w+)\}\}/g,(m,v)=>sample[v]??m);
+  const esc = s => s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-I'd like to schedule a meeting with you on {{date}} at {{time}}. Please let me know if this works for your schedule.
+  const plist = document.getElementById('plist');
+  plist.innerHTML = snippets.map((s,i)=>`<button class="pcard" data-i="${i}"><b>✏️ ${s.k}</b><small>${esc(s.t.slice(0,70).replace(/\n/g,' '))}…</small></button>`).join('');
 
-Looking forward to connecting!
+  const ed = document.getElementById('demo'), dd = document.getElementById('dd');
+  let matches = [], sel = 0;
 
-Best,
-{{agentname}}`
-      },
-      {
-        shortcut: 'pop.thanks',
-        text: `Thank you so much, {{name}}! I really appreciate your help with this. 😊
-
-If you need anything else, don't hesitate to reach out.
-
-Best regards,
-{{agentname}}`
-      },
-      {
-        shortcut: 'pop.followup',
-        text: `Hi {{name}},
-
-Just following up on our conversation from {{date}}. Have you had a chance to review the information I sent regarding {{subject}}?
-
-Let me know if you have any questions or need clarification on anything.
-
-Best regards,
-{{agentname}}
-{{teamname}}`
-      },
-      {
-        shortcut: 'pop.intro',
-        text: `Hello {{name}}!
-
-My name is {{agentname}} and I'm part of the {{teamname}}. I'm reaching out to introduce myself and let you know I'm here to help with any questions you might have.
-
-You can reach me at:
-📧 {{email}}
-📞 {{phone}}
-
-Best regards,
-{{agentname}}`
-      },
-      {
-        shortcut: 'pop.support',
-        text: `Hi {{name}},
-
-Thank you for contacting support. I've reviewed your ticket ({{ticketnumber}}) regarding {{subject}}.
-
-Current Status: Under investigation
-Expected Resolution: Within 24-48 hours
-
-I'll keep you updated on the progress. If you have any urgent concerns, please don't hesitate to let me know.
-
-Best regards,
-{{agentname}}
-Customer Support Team`
-      },
-      {
-        shortcut: 'pop.refund',
-        text: `Hi {{name}},
-
-I've processed your refund request for order #{{ordernumber}}.
-
-Refund Amount: {{amount}}
-Processing Time: 5-7 business days
-Payment Method: Original payment method
-
-You'll receive a confirmation email once the refund has been completed.
-
-Best regards,
-{{agentname}}`
-      },
-      {
-        shortcut: 'pop.appointment',
-        text: `Hi {{name}},
-
-Your appointment has been confirmed:
-
-📅 Date: {{date}}
-🕐 Time: {{time}}
-📍 Location: {{address}}
-
-Please arrive 10 minutes early. If you need to reschedule, contact us at least 24 hours in advance.
-
-See you soon!
-{{agentname}}`
-      }
-    ];
-
-    // Render snippets list
-    function renderSnippets() {
-      const list = document.getElementById('snippetsList');
-      list.innerHTML = demoSnippets.map(snippet => `
-        <div class="snippet-card" onclick="selectSnippet('${snippet.shortcut}')">
-          <div class="snippet-shortcut">${snippet.shortcut}</div>
-          <div class="snippet-preview">${snippet.text.substring(0, 80).replace(/\n/g, ' ')}...</div>
-        </div>
-      `).join('');
-    }
-
-    // Select snippet
-    function selectSnippet(shortcut) {
-      document.querySelectorAll('.snippet-card').forEach(card => {
-        card.classList.remove('active');
-      });
-      event.target.closest('.snippet-card').classList.add('active');
-    }
-
-    // Expand snippet
-    function expandSnippet(shortcut) {
-      const snippet = demoSnippets.find(s => s.shortcut === shortcut);
-      if (!snippet) return null;
-
-      // Replace variables with demo values
-      let expanded = snippet.text;
-      const variables = {
-        '{{name}}': 'Sarah Johnson',
-        '{{email}}': 'sarah@example.com',
-        '{{phone}}': '07700 900123',
-        '{{date}}': new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-        '{{time}}': '2:00 PM',
-        '{{agentname}}': 'Alex Thompson',
-        '{{agentfirstname}}': 'Alex',
-        '{{teamname}}': 'Customer Success Team',
-        '{{ticketnumber}}': 'TICK-2026-00123',
-        '{{subject}}': 'account billing inquiry',
-        '{{ordernumber}}': 'ORD-2026-5678',
-        '{{amount}}': '£125.50',
-        '{{address}}': '123 High Street, London SW1A 1AA'
-      };
-
-      Object.keys(variables).forEach(key => {
-        expanded = expanded.replace(new RegExp(key, 'g'), variables[key]);
-      });
-
-      return expanded;
-    }
-
-    // Editor functionality
-    const editor = document.getElementById('demoEditor');
-    
-    editor.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') {
-        const text = this.value;
-        const cursorPos = this.selectionStart;
-        
-        // Find the last 'pop.' before cursor
-        const beforeCursor = text.substring(0, cursorPos);
-        const match = beforeCursor.match(/pop\.\w+$/);
-        
-        if (match) {
-          const shortcut = match[0];
-          const expanded = expandSnippet(shortcut);
-          
-          if (expanded) {
-            e.preventDefault();
-            
-            // Replace the shortcut with expanded text
-            const before = text.substring(0, cursorPos - shortcut.length);
-            const after = text.substring(cursorPos);
-            this.value = before + expanded + after;
-            
-            // Move cursor to end of expanded text
-            const newPos = before.length + expanded.length;
-            this.setSelectionRange(newPos, newPos);
-            
-            // Visual feedback
-            this.style.background = '#E9D5FF';
-            setTimeout(() => {
-              this.style.background = 'white';
-            }, 300);
-          }
-        }
-      }
-    });
-
-    // Helper functions
-    function clearEditor() {
-      document.getElementById('demoEditor').value = '';
-    }
-
-    function insertSnippet(shortcut) {
-      const editor = document.getElementById('demoEditor');
-      editor.value = shortcut;
-      editor.focus();
-      editor.setSelectionRange(shortcut.length, shortcut.length);
-    }
-
-    // FAQ toggle
-    function toggleFaq(element) {
-      const faqItem = element.parentElement;
-      const isActive = faqItem.classList.contains('active');
-      
-      // Close all other FAQs
-      document.querySelectorAll('.faq-item').forEach(item => {
-        item.classList.remove('active');
-      });
-      
-      // Toggle current FAQ
-      if (!isActive) {
-        faqItem.classList.add('active');
-      }
-    }
-
-    // Initialize
-    renderSnippets();
-
-    // Smooth scrolling
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-          target.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-          });
-        }
-      });
-    });
-  </script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"03a8e043a7c04cae9ca43ec3489c2cd6","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+  function token(){
+    const before = ed.value.slice(0, ed.selectionStart);
+    const m = before.match(/pop\.\w*$/);
+    return m ? m[0] : null;
+  }
+  function render(){
+    const tk = token();
+    if(!tk){ dd.style.display='none'; matches=[]; return; }
+    matches = snippets.filter(s=>s.k.startsWith(tk));
+    if(!matches.length){ dd.style.display='none'; return; }
+    sel = Math.min(sel, matches.length-1);
+    dd.innerHTML = matches.map((s,i)=>`<div class="sg ${i===sel?'on':''}" data-k="${s.k}"><b>${s.k}</b><small>${esc(s.t.replace(/\n/g,' '))}</small></div>`).join('');
+    dd.style.display='block';
+  }
+  function expand(k){
+    const s = snippets.find(x=>x.k===k); if(!s) return;
+    const pos = ed.selectionStart, before = ed.value.slice(0,pos), after = ed.value.slice(pos);
+    const tk = before.match(/pop\.\w*$/);
+    const start = tk ? pos - tk[0].length : pos;
+    const out = fill(s.t);
+    ed.value = ed.value.slice(0,start) + out + after;
+    const np = start + out.length; ed.focus(); ed.setSelectionRange(np,np);
+    dd.style.display='none'; matches=[];
+    ed.style.background='#EDE7FB'; setTimeout(()=>ed.style.background='#fff',300);
+  }
+  ed.addEventListener('input',()=>{sel=0;render();});
+  ed.addEventListener('click',render);
+  ed.addEventListener('keydown',e=>{
+    if(!matches.length || dd.style.display==='none') return;
+    if(e.key==='ArrowDown'){e.preventDefault();sel=(sel+1)%matches.length;render();}
+    else if(e.key==='ArrowUp'){e.preventDefault();sel=(sel-1+matches.length)%matches.length;render();}
+    else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();expand(matches[sel].k);}
+    else if(e.key==='Escape'){dd.style.display='none';}
+  });
+  dd.addEventListener('mousedown',e=>{const el=e.target.closest('.sg'); if(el){e.preventDefault();expand(el.dataset.k);}});
+  ed.addEventListener('blur',()=>setTimeout(()=>dd.style.display='none',150));
+  plist.addEventListener('click',e=>{
+    const b=e.target.closest('.pcard'); if(!b) return;
+    const k=snippets[b.dataset.i].k;
+    const pos=ed.value.length; ed.value += (ed.value && !ed.value.endsWith('\n') ? '\n' : '') + k;
+    ed.focus(); ed.setSelectionRange(ed.value.length,ed.value.length); sel=0; render();
+  });
+</script>
 </body>
 </html>
